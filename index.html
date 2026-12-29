@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星布谷地攻略小站</title>
+  <style>
+    :root {
+      --bg: #fdfaf3;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --surface-alt: rgba(244, 239, 228, 0.92);
+      --text: #2e342f;
+      --text-muted: #5a645c;
+      --border: #dfd6c3;
+      --primary: #5e8c6a;
+      --primary-hover: #4b7456;
+      --accent: #e5a93c;
+      --accent-soft: rgba(255, 244, 216, 0.95);
+      --wild-soft: rgba(232, 242, 255, 0.95);
+      --wild-border: #6b9bd2;
+      --danger-soft: rgba(255, 232, 230, 0.92);
+      --danger-border: #d97a73;
+      --page-overlay: rgba(253, 250, 243, 0.72);
+      --hero-overlay: linear-gradient(135deg, rgba(31, 46, 70, 0.70) 0%, rgba(56, 86, 118, 0.56) 50%, rgba(76, 118, 92, 0.62) 100%);
+      --shadow: 0 8px 24px rgba(46, 52, 47, 0.10);
+    }
+
+    body.dark-mode {
+      --bg: #0f1423;
+      --surface: rgba(24, 32, 54, 0.90);
+      --surface-solid: #182036;
+      --surface-alt: rgba(33, 44, 73, 0.92);
+      --text: #eef2ff;
+      --text-muted: #a8b9dc;
+      --border: #2f3f66;
+      --primary: #7bc492;
+      --primary-hover: #96d6aa;
+      --accent: #f6c967;
+      --accent-soft: rgba(246, 201, 103, 0.18);
+      --wild-soft: rgba(107, 155, 210, 0.20);
+      --wild-border: #7fb2eb;
+      --danger-soft: rgba(217, 122, 115, 0.20);
+      --danger-border: #eb938c;
+      --page-overlay: rgba(11, 17, 32, 0.76);
+      --hero-overlay: linear-gradient(135deg, rgba(9, 13, 24, 0.74) 0%, rgba(26, 36, 64, 0.62) 55%, rgba(43, 53, 92, 0.68) 100%);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 0.3s, color 0.3s;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* 星禮節固定背景圖層 */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: url("images/bg-starfestival.jpg");
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+    }
+
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--page-overlay);
+      backdrop-filter: blur(2px);
+      transition: background 0.3s;
+    }
+
+    /* 星空背景點綴（深色模式更明顯） */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
+        radial-gradient(2px 2px at 140px 80px, #ffeaa7, transparent),
+        radial-gradient(1.5px 1.5px at 260px 150px, #ffffff, transparent),
+        radial-gradient(2px 2px at 380px 40px, #b8e1ff, transparent),
+        radial-gradient(1.5px 1.5px at 490px 190px, #ffffff, transparent);
+      background-size: 520px 240px;
+      z-index: 0;
+    }
+
+    body.dark-mode .stars {
+      opacity: 0.45;
+    }
+
+    header {
+      position: relative;
+      z-index: 1;
+      background:
+        var(--hero-overlay),
+        url("images/bg-starfestival.jpg") center 28% / cover no-repeat;
+      color: #fff;
+      padding: 2.8rem 1.25rem 1.8rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: rgba(18, 26, 40, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      padding: 0.48rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, background 0.2s;
+      animation: gentleFloat 3.6s ease-in-out infinite;
+      text-shadow: none;
+    }
+
+    .theme-toggle:hover {
+      animation-play-state: paused;
+      background: rgba(18, 26, 40, 0.66);
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.32), 0 1px 0 rgba(255, 255, 255, 0.45) inset;
+    }
+
+    .theme-toggle:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    header h1 {
+      font-size: 2.15rem;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+    }
+
+    header p {
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 0.98rem;
+      margin-bottom: 1rem;
+    }
+
+    .official-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      text-shadow: none;
+    }
+
+    .official-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.46rem 1.12rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.54);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22), 0 1px 0 rgba(255, 255, 255, 0.42) inset;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, background 0.2s;
+      animation: gentleFloat 3.4s ease-in-out infinite;
+    }
+
+    .official-links a:nth-child(2) {
+      animation-delay: -1.7s;
+    }
+
+    .official-links a:hover {
+      animation-play-state: paused;
+      background: rgba(255, 255, 255, 0.36);
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.30), 0 1px 0 rgba(255, 255, 255, 0.55) inset;
+    }
+
+    .official-links a:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .official-links a.yt-link {
+      background: rgba(220, 48, 48, 0.78);
+      border-color: rgba(255, 205, 205, 0.68);
+      box-shadow: 0 6px 18px rgba(180, 20, 20, 0.36), 0 1px 0 rgba(255, 255, 255, 0.32) inset;
+    }
+
+    .official-links a.yt-link:hover {
+      background: rgba(228, 52, 52, 0.94);
+      box-shadow: 0 12px 26px rgba(200, 24, 24, 0.46), 0 1px 0 rgba(255, 255, 255, 0.42) inset;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      padding: 0.72rem 1rem;
+    }
+
+    nav button {
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text-muted);
+      padding: 0.52rem 1.15rem;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(46, 52, 47, 0.08), 0 1px 0 rgba(255, 255, 255, 0.55) inset;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    body.dark-mode nav button {
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.30), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+    }
+
+    nav button:hover {
+      background: var(--surface-alt);
+      border-color: var(--primary);
+      color: var(--text);
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 0 10px 22px rgba(46, 52, 47, 0.14);
+    }
+
+    body.dark-mode nav button:hover {
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+    }
+
+    nav button:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: 0 2px 6px rgba(46, 52, 47, 0.12);
+    }
+
+    nav button.active {
+      background: var(--primary);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(94, 140, 106, 0.36), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+      animation: gentleFloat 3.2s ease-in-out infinite;
+    }
+
+    nav button.active:hover {
+      animation-play-state: paused;
+      background: var(--primary-hover);
+      color: #fff;
+    }
+
+    body.dark-mode nav button.active {
+      color: #0f1423;
+      box-shadow: 0 8px 22px rgba(123, 196, 146, 0.34), 0 1px 0 rgba(255, 255, 255, 0.45) inset;
+    }
+
+    body.dark-mode nav button.active:hover {
+      color: #0f1423;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.2rem;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.15rem;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .search-box {
+      padding: 0.56rem 0.92rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      min-width: 220px;
+      font-size: 0.92rem;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+    }
+
+    .filter-btn {
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: 0 3px 10px rgba(46, 52, 47, 0.08), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.26s ease, background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    body.dark-mode .filter-btn {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.07) inset;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--primary);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 8px 18px rgba(46, 52, 47, 0.14);
+    }
+
+    .filter-btn:active {
+      transform: translateY(1px) scale(0.96);
+      box-shadow: 0 2px 5px rgba(46, 52, 47, 0.10);
+    }
+
+    .filter-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(229, 169, 60, 0.26), 0 1px 0 rgba(255, 255, 255, 0.55) inset;
+    }
+
+    .action-btn {
+      padding: 0.44rem 0.92rem;
+      border-radius: 999px;
+      border: 1px solid var(--primary);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(94, 140, 106, 0.18), 0 1px 0 rgba(255, 255, 255, 0.55) inset;
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.26s ease, background 0.2s, color 0.2s;
+    }
+
+    .action-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 0 10px 22px rgba(94, 140, 106, 0.32);
+    }
+
+    .action-btn:active {
+      transform: translateY(1px) scale(0.96);
+      box-shadow: 0 2px 6px rgba(94, 140, 106, 0.20);
+    }
+
+    body.dark-mode .action-btn:hover {
+      color: #0f1423;
+      box-shadow: 0 10px 22px rgba(123, 196, 146, 0.32);
+    }
+
+    @keyframes gentleFloat {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .theme-toggle,
+      .official-links a,
+      nav button.active {
+        animation: none;
+      }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(335px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.1rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .card h3 {
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    /* 花卉卡片 */
+    .flower-header {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .flower-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .flower-avatar:hover {
+      transform: scale(1.06);
+    }
+
+    .flower-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .flower-title-wrap h3 {
+      font-size: 1.16rem;
+      line-height: 1.3;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .badge.wild {
+      background: var(--wild-soft);
+      border-color: var(--wild-border);
+    }
+
+    .badge.dislike {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+
+    .guide-btn {
+      margin-left: auto;
+      padding: 0.32rem 0.68rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(46, 52, 47, 0.08), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.26s ease, border-color 0.2s, color 0.2s;
+    }
+
+    .guide-btn:hover {
+      border-color: var(--primary);
+      color: var(--text);
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 8px 16px rgba(46, 52, 47, 0.14);
+    }
+
+    .guide-btn:active {
+      transform: translateY(1px) scale(0.95);
+      box-shadow: 0 2px 4px rgba(46, 52, 47, 0.10);
+    }
+
+    .step-box {
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.88rem;
+    }
+
+    .step-box.final-step {
+      background: var(--accent-soft);
+      border: 1px solid rgba(229, 169, 60, 0.45);
+    }
+
+    .step-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      margin-bottom: 0.42rem;
+      flex-wrap: wrap;
+    }
+
+    .step-tag {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 0.08rem 0.48rem;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      letter-spacing: 0.03em;
+    }
+
+    body.dark-mode .step-tag {
+      color: #0f1423;
+    }
+
+    .formula-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.2rem;
+    }
+
+    .formula-row+.formula-row {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .flower-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 78px;
+      flex-shrink: 0;
+    }
+
+    .flower-chip img {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--surface-solid);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      margin-bottom: 0.2rem;
+    }
+
+    .flower-chip.result img {
+      border-color: var(--accent);
+    }
+
+    .flower-chip span {
+      font-size: 0.77rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .flower-chip small {
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .formula-op {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      padding-bottom: 1rem;
+    }
+
+    .formula-op.arrow {
+      color: var(--primary);
+    }
+
+    /* 種菜原圖卡片 */
+    .guide-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .gallery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .gallery-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .gallery-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+    }
+
+    .gallery-card .cap {
+      padding: 0.65rem 0.85rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .gallery-card .cap small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* 友鄰卡片 */
+    .friend-top {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .friend-portrait {
+      width: 92px;
+      height: 92px;
+      border-radius: 14px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .friend-portrait:hover {
+      transform: scale(1.04);
+    }
+
+    .friend-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .friend-meta h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .friend-meta .sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-top: 0.25rem;
+    }
+
+    .chip {
+      font-size: 0.75rem;
+      padding: 0.12rem 0.48rem;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .chip.pref {
+      border-color: var(--primary);
+      background: rgba(94, 140, 106, 0.14);
+    }
+
+    .chip.bad {
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+
+    .friend-section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 0.25rem;
+    }
+
+    /* 表格 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      font-size: 0.89rem;
+    }
+
+    th,
+    td {
+      padding: 0.62rem 0.78rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-bottom: 1.35rem;
+    }
+
+    .note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 1rem 0 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .miracle-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .miracle-wrap img {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    /* 彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 24, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 100;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-content {
+      position: relative;
+      max-width: min(94vw, 820px);
+      max-height: 92vh;
+      background: var(--surface-solid);
+      border-radius: 16px;
+      padding: 0.75rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .modal-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.15rem 0.35rem 0.55rem;
+    }
+
+    .modal-close {
+      border: none;
+      background: var(--surface-alt);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      line-height: 1;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease;
+    }
+
+    .modal-close:hover {
+      transform: translateY(-2px) scale(1.1);
+      box-shadow: 0 7px 14px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-close:active {
+      transform: translateY(1px) scale(0.94);
+    }
+
+    .modal-content img {
+      max-width: 100%;
+      max-height: calc(92vh - 70px);
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      padding: 1.8rem 1rem 2.4rem;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin: 0 0.45rem;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+
+      /* 首頁中央影片區 */
+      .home-video-section {
+        max-width: 920px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+
+      .home-intro {
+        text-align: center;
+        background: var(--surface);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 1.25rem 1.4rem;
+        box-shadow: var(--shadow);
+      }
+
+
+        .home-intro h2 {
+          font-size: 1.38rem;
+          margin-bottom: 0.3rem;
+          letter-spacing: 0.04em;
+        }
+
+
+          .home-intro p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+          }
+
+
+            .video-card {
+              background: var(--surface);
+              backdrop-filter: blur(10px);
+              border: 1px solid var(--border);
+              border-radius: 18px;
+              overflow: hidden;
+              box-shadow: var(--shadow);
+              transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+            }
+
+
+              .video-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 14px 32px rgba(46, 52, 47, 0.16);
+              }
+
+
+                body.dark-mode .video-card:hover {
+                  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+                }
+
+                  .video-frame {
+                    position: relative;
+                    width: 100%;
+                    aspect-ratio: 16 / 9;
+                    background: #0b0f18;
+                  }
+
+                    .video-frame iframe {
+                      position: absolute;
+                      inset: 0;
+                      width: 100%;
+                      height: 100%;
+                      border: 0;
+                    }
+
+
+                      .video-meta {
+                        padding: 0.85rem 1.1rem;
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 0.75rem;
+                        flex-wrap: wrap;
+                      }
+
+                        .video-meta h3 {
+                          font-size: 1rem;
+                          line-height: 1.35;
+                        }
+
+                          .video-meta small {
+                            display: block;
+                            font-size: 0.78rem;
+                            color: var(--text-muted);
+                            font-weight: 400;
+                            margin-top: 0.12rem;
+                          }
+
+                            .video-open-btn {
+                              display: inline-flex;
+                              align-items: center;
+                              gap: 0.3rem;
+                              padding: 0.38rem 0.9rem;
+                              border-radius: 999px;
+                              background: rgba(220, 48, 48, 0.86);
+                              color: #fff;
+                              text-decoration: none;
+                              font-size: 0.8rem;
+                              font-weight: 600;
+                              white-space: nowrap;
+                              box-shadow: 0 4px 12px rgba(200, 24, 24, 0.30), 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+                              transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background 0.2s;
+                            }
+
+                              .video-open-btn:hover {
+                                background: rgba(228, 52, 52, 0.98);
+                                transform: translateY(-3px) scale(1.04);
+                                box-shadow: 0 8px 18px rgba(200, 24, 24, 0.42);
+                              }
+
+                                .video-open-btn:active {
+                                  transform: translateY(1px) scale(0.96);
+                                }
+
+                                  .video-grid {
+                                    display: grid;
+                                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                                    gap: 1.15rem;
+                                  }
+
+
+                                      @media (max-width: 720px) {
+                                        .video-grid {
+                                          grid-template-columns: 1fr;
+                                        }
+                                      }
+  </style>
+</head>
+
+<body>
+  <div class="bg-layer"></div>
+  <div class="bg-overlay"></div>
+  <div class="stars"></div>
+
+  <header>
+    <button class="theme-toggle" id="themeToggle" type="button">🌙 深色星空模式</button>
+    <h1>✨ 星布谷地攻略小站</h1>
+    <p>種花雜交・星海地圖・種菜手冊・料理食譜・友鄰好感速查</p>
+    <div class="official-links">
+      <a href="https://planet.hoyoverse.com/zh-tw/" target="_blank" rel="noopener noreferrer">🌐 官方網站</a>
+      <a class="yt-link" href="https://www.youtube.com/@PetitPlanetGame" target="_blank" rel="noopener noreferrer">▶️ 官方
+        YouTube</a>
+    </div>
+  </header>
+
+  <nav id="mainNav">
+    <button class="active" data-tab="home">🏠 首頁</button>
+    <button data-tab="flowers">🌸 種花雜交</button>
+    <button data-tab="maps">🗺️ 星海地圖</button>
+    <button data-tab="crops">🥬 種菜</button>
+    <button data-tab="cooking">🍳 料理</button>
+    <button data-tab="friends">💛 友鄰好感</button>
+  </nav>
+
+  <main>
+    <!-- 首頁：中央影片精選 -->
+    <section id="home" class="tab-panel active">
+      <div class="home-video-section">
+        <div class="home-intro">
+          <h2>🎬 星布谷地官方影片精選</h2>
+          <p>歡迎來到星布谷地攻略小站！點擊下方影片觀賞最新活動與時裝預告，或由上方分頁快速查詢攻略。</p>
+        </div>
+
+        <article class="video-card">
+          <div class="video-frame">
+            <iframe src="https://www.youtube-nocookie.com/embed/X1G9_KfCdEI?rel=0"
+              title="Petit Planet Season of Snowfall Trailer | A Leisurely Winter Day" loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+            </iframe>
+          </div>
+          <div class="video-meta">
+            <div>
+              <h3>❄️ 沐雪季預告｜A Leisurely Winter Day</h3>
+              <small>Season of Snowfall Trailer</small>
+            </div>
+            <a class="video-open-btn" href="https://www.youtube.com/watch?v=X1G9_KfCdEI" target="_blank"
+              rel="noopener noreferrer">在 YouTube 開啟 ↗</a>
+          </div>
+        </article>
+
+        <div class="video-grid">
+          <article class="video-card">
+            <div class="video-frame">
+              <iframe src="https://www.youtube-nocookie.com/embed/IuCxFyh9WOg?rel=0"
+                title="Petit Planet Gameplay Trailer | Starry Surprise Day" loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+              </iframe>
+            </div>
+            <div class="video-meta">
+              <div>
+                <h3>🎁 星禮節實機預告｜Starry Surprise Day</h3>
+                <small>Gameplay Trailer</small>
+              </div>
+              <a class="video-open-btn" href="https://www.youtube.com/watch?v=IuCxFyh9WOg" target="_blank"
+                rel="noopener noreferrer">YouTube ↗</a>
+            </div>
+          </article>
+
+          <article class="video-card">
+            <div class="video-frame">
+              <iframe src="https://www.youtube-nocookie.com/embed/R8Ah-97JT4g?rel=0"
+                title="Petit Planet Outfit Showcase | Astral Dreamseeker & Galactic Dreamseeker" loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+              </iframe>
+            </div>
+            <div class="video-meta">
+              <div>
+                <h3>✨ 時裝展示｜Astral & Galactic Dreamseeker</h3>
+                <small>Outfit Showcase</small>
+              </div>
+              <a class="video-open-btn" href="https://www.youtube.com/watch?v=R8Ah-97JT4g" target="_blank"
+                rel="noopener noreferrer">YouTube ↗</a>
+            </div>
+          </article>
+        </div>
+
+        <p class="note" style="text-align:center;">若以本地檔案（file://）開啟導致 YouTube 限制內嵌播放，請點各卡片右側的「YouTube ↗」按鈕觀看，或使用 VS
+          Code Live Server 開啟。</p>
+      </div>
+    </section>
+
+    <!-- 種花雜交 -->
+      <section id="flowers" class="tab-panel">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input class="search-box" id="flowerSearch" type="text" placeholder="搜尋花名或顏色（如：紫羅蘭、香檳）…" />
+            <div class="filter-group">
+              <button class="filter-btn active" data-flower-filter="all">全部 (13)</button>
+              <button class="filter-btn" data-flower-filter="normal">常駐 6 種</button>
+              <button class="filter-btn" data-flower-filter="limited">沐雪季限定</button>
+              <button class="filter-btn" data-flower-filter="wild">星海野花 6 種</button>
+            </div>
+          </div>
+          <button class="action-btn" type="button" data-modal-title="花朵雜交懶人總覽表"
+            data-modal-src="images/guides/flowers_overview.jpg">📄 雜交總覽圖</button>
+        </div>
+        <div class="grid" id="flowerGrid"></div>
+      </section>
+
+      <!-- 星海地圖 -->
+      <section id="maps" class="tab-panel">
+        <div class="toolbar">
+          <div class="filter-group" id="mapFilter">
+            <button class="filter-btn active" data-map="hexia">禾夏星海 (1–12)</button>
+            <button class="filter-btn" data-map="tafa">塔法星海 (1–12)</button>
+            <button class="filter-btn" data-map="snow">沐雪季 H84 區 (1–12)</button>
+          </div>
+          <div class="toolbar-left">
+            <input class="search-box" id="mapSearch" type="text" placeholder="搜尋島嶼、花朵或生物…" />
+            <button class="action-btn" type="button" data-modal-title="禾夏 & 塔法星海地圖原圖"
+              data-modal-src="images/maps/hexia_tafa.png">🗺️ 禾夏/塔法圖</button>
+            <button class="action-btn" type="button" data-modal-title="沐雪季 H84 區星海地圖原圖"
+              data-modal-src="images/maps/snow_h84.jpg">❄️ 沐雪季地圖</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>編號</th>
+                <th>島嶼</th>
+                <th>星海花 / 特產</th>
+                <th>樹木 / 作物</th>
+                <th>生物</th>
+              </tr>
+            </thead>
+            <tbody id="mapTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 種菜 -->
+      <section id="crops" class="tab-panel">
+        <div class="toolbar">
+          <div class="filter-group" id="cropSubNav">
+            <button class="filter-btn active" data-crop-view="table">作物圖鑑 (17)</button>
+            <button class="filter-btn" data-crop-view="layout">擺田與育果王</button>
+            <button class="filter-btn" data-crop-view="levels">問田等級表 (1–12)</button>
+            <button class="filter-btn" data-crop-view="fertilizer">肥料與稻草人</button>
+            <button class="filter-btn" data-crop-view="gallery">攻略圖解原圖</button>
+          </div>
+          <input class="search-box" id="cropSearch" type="text" placeholder="搜尋作物、島嶼或來源…" />
+        </div>
+        <div id="cropContent"></div>
+      </section>
+
+      <!-- 料理 -->
+      <section id="cooking" class="tab-panel">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input class="search-box" id="cookSearch" type="text" placeholder="搜尋菜名或食材（如：草莓、龍蝦、鮮花）…" />
+            <div class="filter-group" id="cookTierFilter">
+              <button class="filter-btn active" data-cook-tier="all">全部</button>
+              <button class="filter-btn" data-cook-tier="simple">簡單 (45)</button>
+              <button class="filter-btn" data-cook-tier="signature">招牌 (44)</button>
+              <button class="filter-btn" data-cook-tier="banquet">宴客 (30)</button>
+              <button class="filter-btn" data-cook-tier="hidden">隱藏與秘制</button>
+              <button class="filter-btn" data-cook-tier="miracle">奇跡盛宴圖鑑</button>
+            </div>
+          </div>
+          <div class="filter-group" id="cookToolFilter">
+            <button class="filter-btn active" data-cook-tool="all">全部廚具</button>
+            <button class="filter-btn" data-cook-tool="煮鍋">煮鍋</button>
+            <button class="filter-btn" data-cook-tool="烤箱">烤箱</button>
+            <button class="filter-btn" data-cook-tool="榨汁機">榨汁機</button>
+          </div>
+        </div>
+        <div id="cookingContent"></div>
+      </section>
+
+      <!-- 友鄰好感 -->
+      <section id="friends" class="tab-panel">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input class="search-box" id="friendSearch" type="text" placeholder="搜尋角色、禮物、偏好或生日…" />
+            <div class="filter-group" id="friendFilter">
+              <button class="filter-btn active" data-friend-region="all">全部友鄰 (10)</button>
+              <button class="filter-btn" data-friend-region="hexia">禾夏 / 主線</button>
+              <button class="filter-btn" data-friend-region="tafa">塔法 T31</button>
+              <button class="filter-btn" data-friend-region="snow">沐雪季 H84</button>
+            </div>
+          </div>
+          <button class="action-btn" type="button" data-modal-title="友鄰入住上限解鎖一覽表"
+            data-modal-src="images/friends/capacity.jpg">🏠 入住上限一覽表</button>
+        </div>
+        <div class="grid" id="friendGrid"></div>
+      </section>
+  </main>
+
+  <!-- 原圖預覽視窗 -->
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <strong id="modalTitle">原圖攻略</strong>
+        <button class="modal-close" id="modalClose" type="button" aria-label="關閉">×</button>
+      </div>
+      <img id="modalImage" src="" alt="" />
+    </div>
+  </div>
+
+  <footer>
+    <p>星布谷地攻略小站 ・ 資料整理自遊戲攻略圖解（花朵圖解：小睦 @168_kimmie｜友鄰圖鑑：光亮製作 @petitplanet.gl｜種田手冊：遠行四刻）</p>
+    <p style="margin-top:0.35rem;">
+      <a href="https://planet.hoyoverse.com/zh-tw/" target="_blank" rel="noopener noreferrer">🌐 官方網站</a>・
+      <a href="https://www.youtube.com/@PetitPlanetGame" target="_blank" rel="noopener noreferrer">▶️ 官方 YouTube</a>
+    </p>
+  </footer>
+
+  <script>
+    const FLOWERS = [
+      // === 常駐 6 種 ===
+      {
+        name: "雛菊", type: "normal", final: "菫紫雛菊",
+        avatar: "images/flowers/daisy_s3r.png", guide: "images/guides/daisy.jpg",
+        steps: [
+          {
+            tag: "STEP 1", method: "兩種交錯擺 2排×10", formulas: [
+              { a: { name: "白雛菊", img: "images/flowers/daisy_s1a.png" }, b: { name: "黃雛菊", img: "images/flowers/daisy_s1b.png" }, r: { name: "淡粉雛菊", note: "採 7 次退化", img: "images/flowers/daisy_s1r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 2", method: "同種自交 2排×10", formulas: [
+              { a: { name: "青雛菊", img: "images/flowers/daisy_s2a.png" }, b: { name: "青雛菊", img: "images/flowers/daisy_s2b.png" }, r: { name: "青夏雛菊", note: "採 7 次退化", img: "images/flowers/daisy_s2r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 3", method: "兩種交錯擺 2排×10", isFinal: true, formulas: [
+              { a: { name: "淡粉雛菊", img: "images/flowers/daisy_s3a.png" }, b: { name: "青夏雛菊", img: "images/flowers/daisy_s3b.png" }, r: { name: "菫紫雛菊", note: "最終色・採 6 次退化", img: "images/flowers/daisy_s3r.png" } }
+            ]
+          }
+        ]
+      },
+      {
+        name: "向日葵", type: "normal", final: "淡粉向日葵",
+        avatar: "images/flowers/sunflower_s3r.png", guide: "images/guides/sunflower.jpg",
+        steps: [
+          {
+            tag: "STEP 1", method: "兩種交錯擺 2排×10", formulas: [
+              { a: { name: "黃向日葵", img: "images/flowers/sunflower_s1a.png" }, b: { name: "紅向日葵", img: "images/flowers/sunflower_s1b.png" }, r: { name: "熾橙向日葵", note: "採 7 次退化", img: "images/flowers/sunflower_s1r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 2", method: "同種自交 2排×10", formulas: [
+              { a: { name: "綠向日葵", img: "images/flowers/sunflower_s2a.png" }, b: { name: "綠向日葵", img: "images/flowers/sunflower_s2b.png" }, r: { name: "奶黃向日葵", note: "採 7 次退化", img: "images/flowers/sunflower_s2r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 3", method: "兩種交錯擺 2排×10", isFinal: true, formulas: [
+              { a: { name: "熾橙向日葵", img: "images/flowers/sunflower_s3a.png" }, b: { name: "奶黃向日葵", img: "images/flowers/sunflower_s3b.png" }, r: { name: "淡粉向日葵", note: "最終色・採 6 次退化", img: "images/flowers/sunflower_s3r.png" } }
+            ]
+          }
+        ]
+      },
+      {
+        name: "百合", type: "normal", final: "黑絨百合",
+        avatar: "images/flowers/lily_s3r.png", guide: "images/guides/lily.jpg",
+        steps: [
+          {
+            tag: "STEP 1", method: "兩種交錯擺 2排×10", formulas: [
+              { a: { name: "黃百合", img: "images/flowers/lily_s1a.png" }, b: { name: "白百合", img: "images/flowers/lily_s1b.png" }, r: { name: "燦黃百合", note: "採 7 次退化", img: "images/flowers/lily_s1r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 2", method: "同種自交 2排×10", formulas: [
+              { a: { name: "青百合", img: "images/flowers/lily_s2a.png" }, b: { name: "青百合", img: "images/flowers/lily_s2b.png" }, r: { name: "紫霞百合", note: "採 7 次退化", img: "images/flowers/lily_s2r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 3", method: "同種自交 2排×10", isFinal: true, formulas: [
+              { a: { name: "紫霞百合", img: "images/flowers/lily_s3a.png" }, b: { name: "紫霞百合", img: "images/flowers/lily_s3b.png" }, r: { name: "黑絨百合", note: "最終色・採 6 次退化", img: "images/flowers/lily_s3r.png" } }
+            ]
+          }
+        ]
+      },
+      {
+        name: "帝王花", type: "normal", final: "熾霞帝王花",
+        avatar: "images/flowers/protea_s3r.png", guide: "images/guides/protea.jpg",
+        steps: [
+          {
+            tag: "STEP 1", method: "兩種交錯擺 2排×10", formulas: [
+              { a: { name: "白帝王花", img: "images/flowers/protea_s1a.png" }, b: { name: "紫帝王花", img: "images/flowers/protea_s1b.png" }, r: { name: "奶桃帝王花", note: "採 7 次退化", img: "images/flowers/protea_s1r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 2", method: "同種自交 2排×10", formulas: [
+              { a: { name: "紅帝王花", img: "images/flowers/protea_s2a.png" }, b: { name: "紅帝王花", img: "images/flowers/protea_s2b.png" }, r: { name: "瑰茶帝王花", note: "採 7 次退化", img: "images/flowers/protea_s2r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 3", method: "同種自交 2排×10", isFinal: true, formulas: [
+              { a: { name: "瑰茶帝王花", img: "images/flowers/protea_s3a.png" }, b: { name: "瑰茶帝王花", img: "images/flowers/protea_s3b.png" }, r: { name: "熾霞帝王花", note: "最終色・採 6 次退化", img: "images/flowers/protea_s3r.png" } }
+            ]
+          }
+        ]
+      },
+      {
+        name: "月季", type: "normal", final: "黑絨月季",
+        avatar: "images/flowers/rose_s3r.png", guide: "images/guides/rose.jpg",
+        steps: [
+          {
+            tag: "STEP 1", method: "同種自交 2排×10", formulas: [
+              { a: { name: "青月季", img: "images/flowers/rose_s1a.png" }, b: { name: "青月季", img: "images/flowers/rose_s1b.png" }, r: { name: "奶黃月季", note: "採 7 次退化", img: "images/flowers/rose_s1r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 2", method: "兩種交錯擺 2排×10", formulas: [
+              { a: { name: "藍月季", img: "images/flowers/rose_s2a.png" }, b: { name: "粉月季", img: "images/flowers/rose_s2b.png" }, r: { name: "紫霞月季", note: "採 7 次退化", img: "images/flowers/rose_s2r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 3", method: "同種自交 2排×10", isFinal: true, formulas: [
+              { a: { name: "紫霞月季", img: "images/flowers/rose_s3a.png" }, b: { name: "紫霞月季", img: "images/flowers/rose_s3b.png" }, r: { name: "黑絨月季", note: "最終色・採 6 次退化", img: "images/flowers/rose_s3r.png" } }
+            ]
+          }
+        ]
+      },
+      {
+        name: "孤挺花", type: "normal", final: "青夏孤挺花",
+        avatar: "images/flowers/amaryllis_s3r.png", guide: "images/guides/amaryllis.jpg",
+        steps: [
+          {
+            tag: "STEP 1", method: "兩種交錯擺 2排×10", formulas: [
+              { a: { name: "白孤挺花", img: "images/flowers/amaryllis_s1a.png" }, b: { name: "紅孤挺花", img: "images/flowers/amaryllis_s1b.png" }, r: { name: "奶桃孤挺花", note: "採 7 次退化", img: "images/flowers/amaryllis_s1r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 2", method: "同種自交 2排×10", formulas: [
+              { a: { name: "橘孤挺花", img: "images/flowers/amaryllis_s2a.png" }, b: { name: "橘孤挺花", img: "images/flowers/amaryllis_s2b.png" }, r: { name: "雀黃孤挺花", note: "採 7 次退化", img: "images/flowers/amaryllis_s2r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 3", method: "同種自交 2排×10", isFinal: true, formulas: [
+              { a: { name: "雀黃孤挺花", img: "images/flowers/amaryllis_s3a.png" }, b: { name: "雀黃孤挺花", img: "images/flowers/amaryllis_s3b.png" }, r: { name: "青夏孤挺花", note: "最終色・採 6 次退化", img: "images/flowers/amaryllis_s3r.png" } }
+            ]
+          }
+        ]
+      },
+      // === 沐雪季限定 ===
+      {
+        name: "冰凌花", type: "limited", final: "寒霜（金色）",
+        avatar: "images/flowers/iceflower_s3_r.png", guide: "images/guides/iceflower.jpg",
+        notes: [
+          "取得基礎花（白・紅・橙）：海灘嶼、松泉嶼、雪原嶼、雪濤嶼、路之嶼、雪莓嶼",
+          "擺法：前期（1–2 株）用十字擺法；後期兩排交錯、上下各空一排、每天移走新花"
+        ],
+        steps: [
+          {
+            tag: "STEP 1", method: "配出藍色品質", formulas: [
+              { a: { name: "白", img: "images/flowers/iceflower_s1a_a.png" }, b: { name: "紅", img: "images/flowers/iceflower_s1a_b.png" }, r: { name: "奶桃（藍）", note: "圖鑑用・採 7 次退化", img: "images/flowers/iceflower_s1a_r.png" } },
+              { a: { name: "白", img: "images/flowers/iceflower_s1b_a.png" }, b: { name: "橙", img: "images/flowers/iceflower_s1b_b.png" }, r: { name: "奶黃（藍）", note: "採 7 次退化", img: "images/flowers/iceflower_s1b_r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 2", method: "配出紫色品質", formulas: [
+              { a: { name: "白", img: "images/flowers/iceflower_s2_a.png" }, b: { name: "奶黃", img: "images/flowers/iceflower_s2_b.png" }, r: { name: "淺藍（紫）", note: "採 6 次退化", img: "images/flowers/iceflower_s2_r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 3", method: "配出金色品質", isFinal: true, formulas: [
+              { a: { name: "白", img: "images/flowers/iceflower_s3_a.png" }, b: { name: "淺藍", img: "images/flowers/iceflower_s3_b.png" }, r: { name: "寒霜（金）", note: "最終色・採 5 次退化", img: "images/flowers/iceflower_s3_r.png" } }
+            ]
+          }
+        ]
+      },
+      // === 星海野花 6 種（只能撿・買不到） ===
+      {
+        name: "松葉牡丹", type: "wild", tagLabel: "星海野花", final: "霞粉／綺霞（金）",
+        avatar: "images/flowers/portulaca_s3a_r.png", guide: "images/guides/portulaca.jpg",
+        notes: [
+          "基礎花（白・紫・黃）｜T31：夜岸嶼、礦谷嶼、小罐嶼、陶罐之嶼",
+          "擺法：兩色雜交用十字（少放中間）；同色自交用 2×2、外圍留空"
+        ],
+        steps: [
+          {
+            tag: "STEP 1", method: "配出藍色品質", formulas: [
+              { a: { name: "白", img: "images/flowers/portulaca_s1a_a.png" }, b: { name: "紫", img: "images/flowers/portulaca_s1a_b.png" }, r: { name: "嫣紅（藍）", note: "採 7 次退化", img: "images/flowers/portulaca_s1a_r.png" } },
+              { a: { name: "黃", img: "images/flowers/portulaca_s1b_a.png" }, b: { name: "紫", img: "images/flowers/portulaca_s1b_b.png" }, r: { name: "熾橙（藍）", note: "圖鑑用・之後用不到", img: "images/flowers/portulaca_s1b_r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 2", method: "配出紫色品質", formulas: [
+              { a: { name: "白", img: "images/flowers/portulaca_s2_a.png" }, b: { name: "嫣紅", img: "images/flowers/portulaca_s2_b.png" }, r: { name: "奶桃（紫）", note: "採 6 次退化", img: "images/flowers/portulaca_s2_r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 3", method: "配出金色品質", isFinal: true, formulas: [
+              { a: { name: "奶桃", img: "images/flowers/portulaca_s3a_a.png" }, b: { name: "奶桃", img: "images/flowers/portulaca_s3a_b.png" }, r: { name: "霞粉（金）", note: "最終色・採 5 次退化", img: "images/flowers/portulaca_s3a_r.png" } },
+              { a: { name: "黃", img: "images/flowers/portulaca_s3b_a.png" }, b: { name: "奶桃", img: "images/flowers/portulaca_s3b_b.png" }, r: { name: "綺霞（金）", note: "最終色・採 5 次退化", img: "images/flowers/portulaca_s3b_r.png" } }
+            ]
+          }
+        ]
+      },
+      {
+        name: "紫羅蘭", type: "wild", tagLabel: "星海野花", final: "霧絨／星什（金）",
+        avatar: "images/flowers/violet_s3a_r.png", guide: "images/guides/violet.jpg",
+        notes: [
+          "基礎花（粉・紫羅蘭・青）｜H83：礁石嶼、小屋嶼、篝夜嶼｜H84：雪礦嶼、龍蝦嶼",
+          "擺法：兩色雜交用十字（少放中間）；同色自交用 2×2、外圍留空"
+        ],
+        steps: [
+          {
+            tag: "STEP 1", method: "配出藍色品質", formulas: [
+              { a: { name: "紫羅蘭", img: "images/flowers/violet_s1a_a.png" }, b: { name: "粉", img: "images/flowers/violet_s1a_b.png" }, r: { name: "嫣紅（藍）", note: "採 7 次退化", img: "images/flowers/violet_s1a_r.png" } },
+              { a: { name: "粉", img: "images/flowers/violet_s1b_a.png" }, b: { name: "青", img: "images/flowers/violet_s1b_b.png" }, r: { name: "鵝黃（藍）", note: "採 7 次退化", img: "images/flowers/violet_s1b_r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 2", method: "配出紫色品質", formulas: [
+              { a: { name: "紫羅蘭", img: "images/flowers/violet_s2_a.png" }, b: { name: "嫣紅", img: "images/flowers/violet_s2_b.png" }, r: { name: "嫣夜（紫）", note: "採 6 次退化", img: "images/flowers/violet_s2_r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 3", method: "配出金色品質", isFinal: true, formulas: [
+              { a: { name: "嫣夜", img: "images/flowers/violet_s3a_a.png" }, b: { name: "嫣夜", img: "images/flowers/violet_s3a_b.png" }, r: { name: "霧絨（金）", note: "最終色・採 5 次退化", img: "images/flowers/violet_s3a_r.png" } },
+              { a: { name: "嫣夜", img: "images/flowers/violet_s3b_a.png" }, b: { name: "鵝黃", img: "images/flowers/violet_s3b_b.png" }, r: { name: "星什（金）", note: "最終色・採 5 次退化", img: "images/flowers/violet_s3b_r.png" } }
+            ]
+          }
+        ]
+      },
+      {
+        name: "百子蓮", type: "wild", tagLabel: "星海野花", final: "搖藍／黑絨（紫）",
+        avatar: "images/flowers/agapanthus_s2b_r.png", guide: "images/guides/agapanthus.jpg",
+        notes: [
+          "基礎花（白・紫・藍）｜T31：港岸嶼、夜蟲嶼、藍洞嶼、陶罐之嶼",
+          "擺法：前期用十字擺法；花多了可兩排交錯、上下各空一排"
+        ],
+        steps: [
+          {
+            tag: "STEP 1", method: "配出藍色品質", formulas: [
+              { a: { name: "白", img: "images/flowers/agapanthus_s1a_a.png" }, b: { name: "紫", img: "images/flowers/agapanthus_s1a_b.png" }, r: { name: "奶桃（藍）", note: "採 7 次退化", img: "images/flowers/agapanthus_s1a_r.png" } },
+              { a: { name: "白", img: "images/flowers/agapanthus_s1b_a.png" }, b: { name: "藍", img: "images/flowers/agapanthus_s1b_b.png" }, r: { name: "藍白（藍）", note: "採 7 次退化", img: "images/flowers/agapanthus_s1b_r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 2", method: "配出紫色品質", isFinal: true, formulas: [
+              { a: { name: "藍白", img: "images/flowers/agapanthus_s2a_a.png" }, b: { name: "白", img: "images/flowers/agapanthus_s2a_b.png" }, r: { name: "搖藍（紫）", note: "最終色・採 6 次退化", img: "images/flowers/agapanthus_s2a_r.png" } },
+              { a: { name: "奶桃", img: "images/flowers/agapanthus_s2b_a.png" }, b: { name: "紫", img: "images/flowers/agapanthus_s2b_b.png" }, r: { name: "黑絨（紫）", note: "最終色・採 6 次退化", img: "images/flowers/agapanthus_s2b_r.png" } }
+            ]
+          }
+        ]
+      },
+      {
+        name: "風鈴草", type: "wild", tagLabel: "星海野花", final: "星漫（金）",
+        avatar: "images/flowers/bellflower_s3a_r.png", guide: "images/guides/bellflower.jpg",
+        notes: [
+          "基礎花（白・青・黃花）｜H83：水車嶼、蒜園嶼、灰礦嶼｜H84：雪泉嶼、田園嶼",
+          "擺法：兩色雜交用十字（少放中間）；同色自交用 2×2、外圍留空"
+        ],
+        steps: [
+          {
+            tag: "STEP 1", method: "配出藍色品質", formulas: [
+              { a: { name: "白", img: "images/flowers/bellflower_s1a_a.png" }, b: { name: "白", img: "images/flowers/bellflower_s1a_b.png" }, r: { name: "淺粉（藍）", note: "採 7 次退化", img: "images/flowers/bellflower_s1a_r.png" } },
+              { a: { name: "黃花", img: "images/flowers/bellflower_s1b_a.png" }, b: { name: "青", img: "images/flowers/bellflower_s1b_b.png" }, r: { name: "淡藍（藍）", note: "採 7 次退化", img: "images/flowers/bellflower_s1b_r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 2", method: "配出紫色品質", formulas: [
+              { a: { name: "黃花", img: "images/flowers/bellflower_s2_a.png" }, b: { name: "淺粉", img: "images/flowers/bellflower_s2_b.png" }, r: { name: "緋粉（紫）", note: "採 6 次退化", img: "images/flowers/bellflower_s2_r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 3", method: "配出金色品質（兩種配法擇一）", isFinal: true, formulas: [
+              { a: { name: "緋粉", img: "images/flowers/bellflower_s3a_a.png" }, b: { name: "緋粉", img: "images/flowers/bellflower_s3a_b.png" }, r: { name: "星漫（金）", note: "最終色・採 5 次退化", img: "images/flowers/bellflower_s3a_r.png" } },
+              { a: { name: "緋粉", img: "images/flowers/bellflower_s3b_a.png" }, b: { name: "淡藍", img: "images/flowers/bellflower_s3b_b.png" }, r: { name: "星漫（金）", note: "最終色・採 5 次退化", img: "images/flowers/bellflower_s3b_r.png" } }
+            ]
+          }
+        ]
+      },
+      {
+        name: "美人蕉", type: "wild", tagLabel: "星海野花", final: "香檳（金）",
+        avatar: "images/flowers/canna_s3_r.png", guide: "images/guides/canna.jpg",
+        notes: [
+          "基礎花（橙・紅・黃）｜T31：夜市嶼、高瀑嶼、掌刺嶼、陶罐之嶼",
+          "擺法：兩色雜交用十字（少放中間）；同色自交用 2×2、外圍留空"
+        ],
+        steps: [
+          {
+            tag: "STEP 1", method: "配出藍色品質", formulas: [
+              { a: { name: "紅", img: "images/flowers/canna_s1a_a.png" }, b: { name: "橙", img: "images/flowers/canna_s1a_b.png" }, r: { name: "奶桃（藍）", note: "採 7 次退化", img: "images/flowers/canna_s1a_r.png" } },
+              { a: { name: "黃", img: "images/flowers/canna_s1b_a.png" }, b: { name: "黃", img: "images/flowers/canna_s1b_b.png" }, r: { name: "熾金（藍）", note: "採 7 次退化", img: "images/flowers/canna_s1b_r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 2", method: "同色自交配出紫色", formulas: [
+              { a: { name: "熾金", img: "images/flowers/canna_s2_a.png" }, b: { name: "熾金", img: "images/flowers/canna_s2_b.png" }, r: { name: "玉金（紫）", note: "採 6 次退化", img: "images/flowers/canna_s2_r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 3", method: "配出金色品質", isFinal: true, formulas: [
+              { a: { name: "奶桃", img: "images/flowers/canna_s3_a.png" }, b: { name: "玉金", img: "images/flowers/canna_s3_b.png" }, r: { name: "香檳（金）", note: "最終色・採 5 次退化", img: "images/flowers/canna_s3_r.png" } }
+            ]
+          }
+        ]
+      },
+      {
+        name: "小理花", type: "wild", tagLabel: "星海野花", final: "奶桃／嫣紫（紫）",
+        avatar: "images/flowers/dahlia_s2b_r.png", guide: "images/guides/dahlia.jpg",
+        notes: [
+          "基礎花（橙・青・黃）｜H83：海濱嶼、湖心嶼、雙灘嶼｜H84：雪棧之嶼、小湖嶼",
+          "擺法：兩色雜交用十字（少放中間）；同色自交用 2×2、外圍留空"
+        ],
+        steps: [
+          {
+            tag: "STEP 1", method: "配出藍色品質", formulas: [
+              { a: { name: "黃", img: "images/flowers/dahlia_s1a_a.png" }, b: { name: "青", img: "images/flowers/dahlia_s1a_b.png" }, r: { name: "奶黃（藍）", note: "採 7 次退化", img: "images/flowers/dahlia_s1a_r.png" } },
+              { a: { name: "黃", img: "images/flowers/dahlia_s1b_a.png" }, b: { name: "橙", img: "images/flowers/dahlia_s1b_b.png" }, r: { name: "淡粉（藍）", note: "採 7 次退化", img: "images/flowers/dahlia_s1b_r.png" } }
+            ]
+          },
+          {
+            tag: "STEP 2", method: "配出紫色品質", isFinal: true, formulas: [
+              { a: { name: "奶黃", img: "images/flowers/dahlia_s2a_a.png" }, b: { name: "淡粉", img: "images/flowers/dahlia_s2a_b.png" }, r: { name: "奶桃（紫）", note: "最終色・採 6 次退化", img: "images/flowers/dahlia_s2a_r.png" } },
+              { a: { name: "淡粉", img: "images/flowers/dahlia_s2b_a.png" }, b: { name: "淡粉", img: "images/flowers/dahlia_s2b_b.png" }, r: { name: "嫣紫（紫）", note: "最終色・採 6 次退化", img: "images/flowers/dahlia_s2b_r.png" } }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const MAPS = {
+      hexia: [
+        [1, "湖心嶼", "青小麗花", "蘋果樹", "河魚"],
+        [2, "秋風嶼", "無", "銀杏樹&種子、梔子花叢", "昆蟲"],
+        [3, "灰礦嶼", "風鈴草", "蘋果樹", "昆蟲"],
+        [4, "雙灘嶼", "小麗花", "李子樹", "海岸生物"],
+        [5, "竹夜嶼", "無", "竹子&種子、杜鵑花叢", "昆蟲、河魚"],
+        [6, "蒜園嶼", "風鈴草", "蘋果樹、大蒜&種子", "河魚"],
+        [7, "篝夜嶼", "紫羅蘭", "蘋果樹", "海魚"],
+        [8, "海濱嶼", "小麗花", "蘋果樹", "昆蟲"],
+        [9, "水車嶼", "風鈴草 6 朵", "蘋果樹", "河魚、海魚"],
+        [10, "礁石嶼", "紫羅蘭 3 朵", "蘋果樹", "海岸生物"],
+        [11, "小屋嶼", "紫羅蘭 3 朵", "李子樹", "昆蟲"],
+        [12, "花園之嶼", "無", "蘋果樹、李子樹", "昆蟲"]
+      ],
+      tafa: [
+        [1, "夜岸嶼", "大花馬齒莧", "龍血樹&種子", "昆蟲、河魚"],
+        [2, "礦谷嶼", "大花馬齒莧", "芒果樹", "昆蟲"],
+        [3, "掌刺嶼", "美人蕉", "仙人掌&種子、芒果樹", "昆蟲、河魚"],
+        [4, "柵欄嶼", "無", "芒果、牛油果、鶴望蘭叢", "昆蟲"],
+        [5, "高瀑嶼", "美人蕉", "芒果樹", "河魚"],
+        [6, "小罐嶼", "大花馬齒莧", "牛油果樹", "河魚、海魚"],
+        [7, "港岸嶼", "百子蓮", "牛油果樹", "海魚"],
+        [8, "果園嶼", "無", "火龍果、沙漠玫瑰、牛油果", "昆蟲、河魚"],
+        [9, "藍洞嶼", "百子蓮 3 朵", "牛油果樹", "海岸生物"],
+        [10, "夜蟲嶼", "百子蓮 3 朵", "芒果樹、牛油果樹", "昆蟲"],
+        [11, "夜市嶼", "美人蕉 3 朵", "芒果樹、牛油果樹", "海岸生物"],
+        [12, "陶罐之嶼", "2白百子蓮/藍百子蓮/2橙美人蕉/紫大花馬", "牛油果樹", "河魚"]
+      ],
+      snow: [
+        [1, "礦山之嶼", "三色紫羅蘭", "—", "14 種蟲"],
+        [2, "莓果之嶼", "藍莓", "藍莓", "14 種蟲、14 種河魚"],
+        [3, "遊園之嶼", "三色風鈴草", "—", "14 種蟲"],
+        [4, "鏡泊之嶼", "迎客松、三色風鈴草", "迎客松", "14 種蟲、14 種河魚"],
+        [5, "風車小港之嶼", "三色冰凌花", "—", "15 種海魚"],
+        [6, "流水湖心之嶼", "三色小麗花", "—", "14 種河魚"],
+        [7, "竹音流水之嶼", "竹子、三色冰凌花", "竹子", "14 種蟲、14 種河魚"],
+        [8, "夜梔之嶼", "三色冰凌花", "—", "14 種蝦蟹"],
+        [9, "夜影艇風之嶼", "三色冰凌花", "—", "14 種蟲"],
+        [10, "夜泊之嶼", "三色冰凌花", "—", "30 種魚"],
+        [11, "橋棧迷蹤之嶼", "僅黃小麗", "—", "14 種蟲、14 種河魚"],
+        [12, "峽灣之嶼", "三色紫羅蘭", "—", "13 種蝦蟹"]
+      ]
+    };
+
+    const CROPS = [
+      ["水稻", "禾夏格連・1 級（特產）", "1 天 / 1 茬", "紫、紅、綠、青晶"],
+      ["辣椒", "塔法格連・1 級（特產）", "1 天 / 1 茬", "紫、綠、紅、藍晶"],
+      ["小麥", "兩地格連・2 級", "1 天 / 1 茬", "青、紅、綠、青晶"],
+      ["番茄", "兩地格連・2 級", "2 天 / 3 茬", "紅、黃、綠、紫晶"],
+      ["土豆", "兩地格連・3 級", "2 天 / 3 茬", "紅、黃、綠、紫晶"],
+      ["胡蘿蔔", "兩地格連・3 級", "2 天 / 3 茬", "青、綠、紫、黃晶"],
+      ["菠蘿", "兩地格連・3 級", "2 天 / 3 茬", "紅、藍、綠、綠晶"],
+      ["甜瓜", "禾夏格連・4 級（特產）", "2 天 / 3 茬", "紅、青、紫、藍晶"],
+      ["玉米", "塔法格連・4 級（特產）", "2 天 / 3 茬", "紫、藍、綠、青晶"],
+      ["捲心菜", "兩地格連・5 級", "2 天 / 3 茬", "紅、黃、藍、黃晶"],
+      ["茄子", "兩地格連・5 級", "2 天 / 3 茬", "黃、青、綠、紅晶"],
+      ["黃瓜", "兩地格連・6 級", "2 天 / 3 茬", "藍、紅、黃、紅晶"],
+      ["草莓", "兩地格連・6 級", "2 天 / 3 茬", "黃、藍、紫、藍晶"],
+      ["大蒜", "禾夏 H83・蒜園嶼", "1 天 / 1 茬", "綠、青、紫、黃晶"],
+      ["火龍果", "塔法 T31・果園嶼", "1 天 / 1 茬", "紫、藍、綠、紫晶"],
+      ["藍莓", "禾夏 H84・莓果之嶼（12/11 起沐雪季）", "2 天 / 3 茬", "青、黃、紫、綠晶"],
+      ["百香果", "雲果好感 8 級事件（再互動有機會領種）", "看田塊 / 3 茬", "紅、綠、藍、藍晶"]
+    ];
+
+    const WENTIAN_LEVELS = [
+      [1, "露卡樹升到 2 級", "水稻、辣椒種子各 5 粒", "能種奇異、豐碩作物"],
+      [2, "收穫作物 20 個", "小麥、番茄種子各 10 粒、肥料桶 1 個", "學配碩果累累肥｜配肥上限 25"],
+      [3, "收穫作物 40 個", "土豆、胡蘿蔔、菠蘿種子各 10 粒", "學配精品提質肥｜配肥上限 30"],
+      [4, "收穫作物 40 個、奇異作物 2 個", "甜瓜、玉米種子各 10 粒、精品提質肥 5 包", "配肥上限 35"],
+      [5, "收穫作物 40 個、豐碩作物 2 個", "捲心菜、茄子種子各 10 粒、精品提質肥 5 包", "學配速生促根肥｜配肥上限 40"],
+      [6, "收穫作物 60 個", "黃瓜、草莓種子各 10 粒、碩果累累肥 10 包", "能種夢幻果王｜配肥上限 45"],
+      [7, "收穫作物 180 個", "菠蘿種子 20 粒、碩果/速生肥各 10 包", "配肥上限 50"],
+      [8, "收穫作物 180 個、奇異作物 5 個", "玉米種子 20 粒、碩果/精品肥各 10 包", "配肥上限 55"],
+      [9, "收穫作物 250 個、施肥 80 次", "小麥種子 20 粒、碩果/速生肥各 20 包", "配肥上限 60"],
+      [10, "收穫作物 300 個、施肥 100 次", "小麥種子 20 粒、碩果/精品肥各 20 包", "配肥上限 65"],
+      [11, "收穫奇異 10 個、豐碩 10 個", "甜瓜種子 20 粒、碩果/精品肥各 20 包", "配肥上限 70"],
+      [12, "收穫作物 350 個、夢幻果王 1 個", "甜瓜、胡蘿蔔、水稻各 30 粒、碩果肥 20 包、稱號「田下老農」", "能種煥彩夢幻果王｜配肥上限 75"]
+    ];
+
+    const RECIPES = [
+      // === 簡單菜譜 (45 道｜2 種食材) ===
+      ...["馥郁瓜果茶|水果×2", "和煦花果茶|水果/鮮花+鮮花", "菌菇湯|蘑菇×2", "天然沙拉|水果/鮮花+蘑菇", "肉餅蒸蛋|肉+蛋", "時魚湯|魚×2", "穀物粥|穀物×2", "鄉野粥|蔬菜+穀物", "暖暖陽湯麵|小麥×2", "鄉蔬小麥麵|小麥+蔬菜", "海膽龍蝦湯|海膽+龍蝦", "靚仔魚蝦湯|海魚+蝦", "番茄龍蝦湯|番茄+龍蝦", "菌菇鮮魚羹|蘑菇+魚", "炒鮮蔬|蔬菜×2", "海鮮粥|海鮮+穀物", "拾貝粥|貝類+穀物", "炒蟹貝|蟹+貝類", "湯汁番茄魚|番茄+淡水魚", "鮮果叻沙海鮮|水果+海鮮", "蒸海鮮|海鮮×2", "胡蘿蔔燉肉|胡蘿蔔+肉", "四時蔬果湯|水果+蔬菜", "菠蘿燴飯|菠蘿+穀物", "蔬山土豆泥|土豆+蔬菜", "沁涼水果麵|小麥+水果", "海鮮大鋪麵|海鮮+小麥", "果香魚壺|魚+水果"]
+        .map(s => { const [n, i] = s.split("|"); return { tier: "simple", tool: "煮鍋", name: n, ing: i }; }),
+      ...["熾汁多果烤串|水果×2", "麥烘蛋糕|穀物+蛋", "烤米布丁|稻米+奶", "番茄烤薯餅|土豆+番茄", "蘑菇果蔬烤串|蘑菇+蔬菜", "蔬風烤魚|淡水魚+蔬菜", "菠香烤魚串|魚+菠蘿", "魚香焗飯|魚+穀物", "海燴焗飯|海鮮+穀物", "果酥烤魚|魚+水果"]
+        .map(s => { const [n, i] = s.split("|"); return { tier: "simple", tool: "烤箱", name: n, ing: i }; }),
+      ...["絢爛果汁|水果×2", "恬恬米果釀|水果+穀物", "甘蔬米酪|稻米+蔬菜", "青蔬果汁|水果+蔬菜", "花果罐罐奶|奶+水果/鮮花", "烈火蘿蔔|菠蘿+胡蘿蔔", "綿綿麥奶|穀物+奶"]
+        .map(s => { const [n, i] = s.split("|"); return { tier: "simple", tool: "榨汁機", name: n, ing: i }; }),
+      // === 招牌菜譜 (44 道｜3 種食材) ===
+      ...["莓果拌拌碗|火龍果+藍莓+奶", "果蔬沙拉|水果+黃瓜+胡蘿蔔", "無限捲心暖湯鍋|捲心菜+肉+大蒜", "甜瓜珍色花茶|鮮花+甜瓜×2", "茄子擂辣飯|茄子+辣椒+稻米", "莎莎醬辣捲餅|辣椒+穀物+肉", "刺鍋海膽蒸蛋|海膽+蟹+蛋", "滿滿大燴菜|玉米+蘑菇+蔬菜", "番筍紅宋湯|番茄+竹筍+土豆", "健康金玉沙拉|黃瓜+番茄+捲心菜", "恰卡貝羹|貝類+辣椒+蔬菜", "鮮筍魚湯|魚+竹筍+蔬菜", "珍蟹腌篤鮮|蟹+竹筍×2", "裹裹蝦炸魚|蝦+魚+穀物", "晶彩蒸魚飯|淡水魚+稻米+蔬菜", "魚蔬大拉麵|小麥+魚+蔬菜", "握魚大手卷|稻米+海魚+蔬菜", "辣龍蝦過海|龍蝦+辣椒+水果", "夢幻三鮮過海魚|海魚+蘑菇+番茄", "夢幻錦繡香蔬宴|蔬菜+竹筍+鮮花", "夢幻雙色升魚筵|淡水魚+綠蔬菜+紅蔬菜"]
+        .map(s => { const [n, i] = s.split("|"); return { tier: "signature", tool: "煮鍋", name: n, ing: i }; }),
+      ...["蘑菇果蔬烤串|蘑菇+蔬菜+水果", "酥脆茄盒|茄子+穀物+肉", "香米糕|穀物+稻米+奶", "草莓奶蛋糕|奶+草莓+小麥", "蒜香流心奶麵包|大蒜+穀物+奶", "番茄炸魚披薩|番茄+魚+小麥", "田園蔬薈披薩|蘑菇+黃瓜+小麥", "花香蜜瓜派|甜瓜+小麥+鮮花", "藍莓厚乳鬆餅|藍莓+小麥+奶", "海岸風情烤串|海鮮+水果+肉", "炙魚烤蝦貝|海魚+蝦+貝類", "美味海風披薩|小麥+海鮮+蔬菜", "夢幻水果烤蝦拼盤|水果+蝦×2", "夢幻奇跡蒜龍蝦|龍蝦+大蒜+蔬菜"]
+        .map(s => { const [n, i] = s.split("|"); return { tier: "signature", tool: "烤箱", name: n, ing: i }; }),
+      ...["禾夏果一杯|甜瓜+蘋果+李子", "塔法果一杯|仙人掌果+牛油果+芒果", "禾夏米麥奶|小麥+稻米+奶", "禾夏果米釀|稻米+蘋果+李子", "多彩萃蔬汁|紅水果+黃水果+綠蔬菜", "漫香果麥奶|水果+小麥+奶", "火龍果芒酪酪|火龍果+芒果+奶", "莓莓花乳|草莓+鮮花+奶", "珍蔬麥飲|蔬菜+小麥×2"]
+        .map(s => { const [n, i] = s.split("|"); return { tier: "signature", tool: "榨汁機", name: n, ing: i }; }),
+      // === 宴客菜譜 (30 道｜4 種食材) ===
+      ...["年糕蔬菇麵|小麥+稻米+蔬菜+蘑菇", "多果流彩撈飯|穀物+綠/紅/黃水果各1", "外婆菜飯|穀物+胡蘿蔔+番茄+捲心菜", "鮮風龍蝦鍋|龍蝦+淡水魚+貝類+蘑菇", "夢幻海膽叢林筵|海膽+土豆+蔬菜+水果", "夢幻捲心仙春捲|捲心菜+蔬菜+肉×2", "夢幻金玉滿堂飯|稻米+蔬菜+肉+蛋", "夢幻海岸蝦魚筵|蝦+魚+蔬菜+蘑菇", "夢幻胡蘿蔔濃湯|胡蘿蔔+土豆+番茄+肉", "夢幻茄螢丸子宴|茄子+竹筍+蘑菇+肉", "夢幻舒身沙拉|黃瓜+蝦+辣椒+蛋", "夢幻魚鮮壽司|魚+稻米×2+蔬菜", "夢幻番茄湯汁麵|番茄+小麥+大蒜+奶", "夢幻嗆爆辣鮮飯|辣椒+稻米+蔬菜+海鮮", "夢幻全家福塔可|玉米+蝦+肉+蔬菜", "夢幻蒜辣蟹肉煲|蟹+大蒜+辣椒+肉"]
+        .map(s => { const [n, i] = s.split("|"); return { tier: "banquet", tool: "煮鍋", name: n, ing: i }; }),
+      ...["三色果米糕|稻米+綠/紅/黃水果各1", "時蔬燒烤派對|土豆+番茄+黃瓜+胡蘿蔔", "三色蔬焗飯|穀物+綠/紅/黃蔬菜各1", "夢幻草莓奶蛋糕|草莓+小麥+蛋+奶", "夢幻星莓漫遊派|藍莓+魚+貝類+小麥", "夢幻麥千層漢堡|小麥+捲心菜+蛋+肉", "夢幻海貝海鮮燴|貝類+龍蝦+蟹+蘑菇", "夢幻蒜蓉海鮮咖|大蒜+龍蝦+蟹+海鮮", "夢幻衝擊土豆派|土豆+穀物+奶+肉", "夢幻流心菠蘿撻|菠蘿+小麥+蛋+奶", "夢幻流心蛋糕|火龍果+小麥+蛋+奶"]
+        .map(s => { const [n, i] = s.split("|"); return { tier: "banquet", tool: "烤箱", name: n, ing: i }; }),
+      ...["樹果一號派對|芒果+李子+牛油果+蘋果", "夢幻百香果滿杯|百香果+藍莓+芒果+甜瓜", "夢幻甜瓜莓夢汁|甜瓜+草莓+藍莓+蘋果"]
+        .map(s => { const [n, i] = s.split("|"); return { tier: "banquet", tool: "榨汁機", name: n, ing: i }; })
+    ];
+
+    const HIDDEN_RECIPES = [
+      { group: "友鄰秘制菜", name: "甜餅果茶", tool: "煮鍋", ing: "小麥 + 水果", note: "露卡樹 23 級解鎖" },
+      { group: "友鄰秘制菜", name: "竹香蘋果冰", tool: "煮鍋", ing: "水果 + 竹筍", note: "雲果" },
+      { group: "友鄰秘制菜", name: "獨角仙米麵包", tool: "煮鍋", ing: "稻米 + 水果", note: "伊佐奇" },
+      { group: "友鄰秘制菜", name: "冬蟲夏草煲", tool: "煮鍋", ing: "蔬菜 + 竹筍 + 蘑菇", note: "多傑朗" },
+      { group: "友鄰秘制菜", name: "雲朵小餅乾", tool: "烤箱", ing: "小麥 + 牛奶", note: "綿朵莉" },
+      { group: "友鄰秘制菜", name: "百果甜甜圈", tool: "烤箱", ing: "水果 + 小麥", note: "緹卡" },
+      { group: "友鄰秘制菜", name: "轟炸大菇肉", tool: "煮鍋", ing: "海鮮 + 蘑菇", note: "熱貝爾" },
+      { group: "友鄰秘制菜", name: "地三鮮", tool: "煮鍋", ing: "茄子 + 土豆 + 辣椒", note: "鶴玉" },
+      { group: "友鄰秘制菜", name: "紅穗絳桃包", tool: "煮鍋", ing: "小麥 + 紅水果", note: "蠻蠻（4 款桃包之一）" },
+      { group: "友鄰秘制菜", name: "橙香桃包", tool: "烤箱", ing: "小麥 + 黃水果", note: "蠻蠻（4 款桃包之一）" },
+      { group: "友鄰秘制菜", name: "藍莓桃包", tool: "烤箱", ing: "小麥 + 藍水果", note: "蠻蠻（4 款桃包之一）" },
+      { group: "友鄰秘制菜", name: "斑斕桃包", tool: "烤箱", ing: "小麥 + 綠水果", note: "蠻蠻（4 款桃包之一）" },
+      { group: "友鄰秘制菜", name: "卡拉紅汁燉肉", tool: "煮鍋", ing: "葷菜 + 穀物", note: "哈佩諾" },
+      { group: "友鄰秘制菜", name: "露營方便烤魚", tool: "烤箱", ing: "魚 × 2", note: "薩飛里" },
+      { group: "友鄰秘制菜（後續預告）", name: "潮汐優格", tool: "榨汁機", ing: "水果 + 貝類", note: "納蕾娜" },
+      { group: "友鄰秘制菜（後續預告）", name: "琉璃水果派", tool: "烤箱", ing: "水果 + 小麥 + 奶", note: "幻雪" },
+      { group: "什錦防失敗", name: "什錦砂鍋", tool: "煮鍋", ing: "蔬菜 + 水果 + 雞蛋", note: "自由烹飪防失敗" },
+      { group: "什錦防失敗", name: "什錦燒烤", tool: "烤箱", ing: "蔬菜 + 水果 + 鮮花", note: "自由烹飪防失敗" },
+      { group: "什錦防失敗", name: "什錦飲", tool: "榨汁機", ing: "蔬菜 + 牛奶 + 雞蛋", note: "自由烹飪防失敗" }
+    ];
+
+    const FRIENDS = [
+      {
+        name: "雲果", role: "種植家", region: "hexia", place: "完成主線任務",
+        birthday: "9 月 19 日", skill: "輔助澆水",
+        portrait: "images/friends/yunguo.png", guide: "images/friends/guide01.jpg",
+        likes: ["蘋果（砍樹獲得）", "竹子（禾夏竹夜嶼）", "竹香蘋果冰（雲果贈禮）", "外婆菜飯（八級菜譜）"],
+        prefs: ["綠色", "紅色", "肥料", "竹製", "農牧裝飾"],
+        dislikes: ["黑色", "塑料"],
+        upgrade: "碎木 ×15、樹膠 ×10"
+      },
+      {
+        name: "薩飛里", role: "冒險嚮導", region: "tafa", place: "塔法初始友鄰居（T31）",
+        birthday: "8 月 8 日", skill: "可合作探險",
+        portrait: "images/friends/safeili.png", guide: "images/friends/guide01.jpg",
+        likes: ["拾穗麥草堆（星海旅行）", "黃花仙人球盆栽（格連商店）", "手作虎斑貓玩偶（綿朵莉玩法）", "驕陽橙運動鞋（絡米電視購）", "落日原風滾草（薩飛里獲得）"],
+        prefs: ["棕色", "燒烤", "藤草"],
+        dislikes: ["浴缸", "飲品", "果蔬沙拉"],
+        upgrade: "樹膠 ×10、鐵礦石 ×10、猢猻木 ×8"
+      },
+      {
+        name: "伊佐奇", role: "甲蟲訓練師", region: "hexia", place: "禾夏初始友鄰居（H83）",
+        birthday: "7 月 22 日", skill: "鬥蟲對戰得獎勵",
+        portrait: "images/friends/yizuoqi.png", guide: "images/friends/guide02.jpg",
+        likes: ["獨角仙（捕捉）", "野趣犬屋（星嶼與友鄰遊戲）", "黃金大兜丸雕像（伊佐奇贈禮）", "獨角仙米麵包（伊佐奇贈禮）"],
+        prefs: ["甲蟲", "黃色", "木製", "戶外裝飾", "街道裝飾"],
+        dislikes: ["古典", "魚"],
+        upgrade: "碎木 ×15、鐵礦石 ×10、樹膠 ×10"
+      },
+      {
+        name: "緹卡", role: "農業學生", region: "tafa", place: "塔法 T31 區",
+        birthday: "8 月 16 日", skill: "幫忙清理雜草",
+        portrait: "images/friends/tika.png", guide: "images/friends/guide02.jpg",
+        likes: ["酪梨（酪梨樹）", "百果甜甜圈（緹卡贈禮）", "時尚黑貓眼墨鏡（格連商店）", "果果樂實驗箱（緹卡贈禮）"],
+        prefs: ["綠色", "毛線", "木製", "含水果", "農牧裝飾", "樹生水果"],
+        dislikes: ["學術用品", "雜草"],
+        upgrade: "熱木 ×10、龍血樹木 ×10、樹膠 ×10"
+      },
+      {
+        name: "多傑朗", role: "製帽師", region: "hexia", place: "禾夏 H83 區",
+        birthday: "5 月 2 日", skill: "製作帽子",
+        portrait: "images/friends/duojielang.png", guide: "images/friends/guide03.jpg",
+        likes: ["冬蟲夏草煲（多傑朗贈禮）", "牧流雲製帽箱（多傑朗贈禮）"],
+        prefs: ["紅色", "橘色", "藤草", "燒烤", "頭飾", "海鮮"],
+        dislikes: ["甲蟲", "金屬"],
+        upgrade: "碎木 ×20、原木 ×10、樹膠 ×10"
+      },
+      {
+        name: "哈佩諾", role: "星海巡航員", region: "tafa", place: "塔法 T31 區",
+        birthday: "12 月 7 日", skill: "問答得獎勵",
+        portrait: "images/friends/hapeinuo.png", guide: "images/friends/guide03.jpg",
+        likes: ["泊光啟航氛圍燈（哈佩諾贈禮）", "卡拉紅汁燉肉（哈佩諾贈禮）", "泊光充能書櫃（哈佩諾贈禮）", "有電充電樁（格連商店）"],
+        prefs: ["彩色", "眼鏡", "木製", "燉煮料理"],
+        dislikes: ["筆記電腦", "玻璃"],
+        upgrade: "仙人掌纖維 ×10、龍血樹木 ×15、樹膠 ×10"
+      },
+      {
+        name: "蠻蠻", role: "動作演員", region: "hexia", place: "禾夏 H83 區",
+        birthday: "2 月 22 日", skill: "詠春切磋得獎勵",
+        portrait: "images/friends/luanluan.png", guide: "images/friends/guide04.jpg",
+        likes: ["桃林俠風木人樁（蠻蠻贈禮）", "桃林俠風梅花樁（蠻蠻贈禮）", "專業放映機（格連商店）"],
+        prefs: ["白色", "黑色", "拖鞋", "含水果"],
+        dislikes: ["淺黃資源回收箱", "金屬"],
+        upgrade: "銀杏木 ×10、原木 ×15、樹膠 ×10"
+      },
+      {
+        name: "鶴玉", role: "溫泉旅館主人", region: "snow", place: "沐雪季限定・禾夏 H84 區",
+        birthday: "2 月 15 日", skill: "無",
+        portrait: "images/friends/heyu.png", guide: "images/friends/guide04.jpg",
+        likes: ["鶴長生書法組（鶴玉贈禮）", "地三鮮", "得閒茶爐（格連商店）", "迎客松種子"],
+        prefs: ["白色", "黑色", "甜點", "浴缸", "水景"],
+        dislikes: ["含魚", "含海鮮"],
+        upgrade: "原木 ×15、寒松木 ×10、樹膠 ×10"
+      },
+      {
+        name: "綿朵莉", role: "玩偶設計師", region: "snow", place: "沐雪季限定・禾夏 H84 區",
+        birthday: "7 月 5 日", skill: "創想卡換玩偶",
+        portrait: "images/friends/mianduoli.png", guide: "images/friends/guide05.jpg",
+        likes: ["雜草（採集）", "眠月睡袍（絡米電視購）", "雲朵小餅乾（綿朵莉贈禮）", "絨毛天空玩偶（格連商店）"],
+        prefs: ["玩偶", "藍色", "白色", "鮮花", "番茄", "連身裙"],
+        dislikes: ["金屬", "海鮮", "海岸生物"],
+        upgrade: "杉木 ×15、石英 ×10、樹膠 ×10"
+      },
+      {
+        name: "熱貝爾", role: "寶石工匠", region: "snow", place: "沐雪季限定・禾夏 H84 區",
+        birthday: "2 月 9 日", skill: "幫忙猜石",
+        portrait: "images/friends/rebeier.png", guide: "images/friends/guide05.jpg",
+        likes: ["流金石（敲礦）", "轟炸大菇肉（熱貝爾贈禮）"],
+        prefs: ["綠色", "石製", "青色", "葷菜", "冰箱"],
+        dislikes: ["素菜", "古典", "塑膠"],
+        upgrade: "石英 ×10、鐵礦石 ×10、樹膠 ×10"
+      }
+    ];
+
+    // 主題切換
+    const themeToggle = document.getElementById("themeToggle");
+    if (localStorage.getItem("theme") === "dark") {
+      document.body.classList.add("dark-mode");
+      themeToggle.textContent = "☀️ 日間田園模式";
+    }
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+      const isDark = document.body.classList.contains("dark-mode");
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+      themeToggle.textContent = isDark ? "☀️ 日間田園模式" : "🌙 深色星空模式";
+    });
+
+    // 分頁切換
+    document.querySelectorAll("#mainNav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // 彈窗預覽
+    const guideModal = document.getElementById("guideModal");
+    const modalImage = document.getElementById("modalImage");
+    const modalTitle = document.getElementById("modalTitle");
+    function openGuide(title, src) {
+      modalTitle.textContent = title;
+      modalImage.src = src;
+      modalImage.alt = title;
+      guideModal.classList.add("open");
+    }
+    function closeGuide() { guideModal.classList.remove("open"); }
+    document.getElementById("modalClose").addEventListener("click", closeGuide);
+    guideModal.addEventListener("click", e => { if (e.target === guideModal) closeGuide(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeGuide(); });
+    document.addEventListener("click", e => {
+      const trigger = e.target.closest("[data-modal-src]");
+      if (trigger) openGuide(trigger.dataset.modalTitle || "原圖攻略", trigger.dataset.modalSrc);
+    });
+
+    // 1. 花卉渲染
+    let flowerFilter = "all";
+    const flowerGrid = document.getElementById("flowerGrid");
+    const flowerSearch = document.getElementById("flowerSearch");
+    function flowerSearchText(f) {
+      return `${f.name} ${f.final} ${f.tagLabel || ""} ${(f.notes || []).join(" ")} ` +
+        f.steps.map(s => `${s.tag} ${s.method} ` + s.formulas.map(fm => `${fm.a.name} ${fm.b.name} ${fm.r.name} ${fm.r.note || ""}`).join(" ")).join(" ");
+    }
+    function renderFlowers() {
+      const q = flowerSearch.value.trim();
+      flowerGrid.innerHTML = FLOWERS
+        .filter(f => (flowerFilter === "all" || f.type === flowerFilter) && (!q || flowerSearchText(f).includes(q)))
+        .map(f => `
+          <div class="card">
+            <div class="flower-header">
+              <img class="flower-avatar" src="${f.avatar}" alt="${f.name}" title="點擊查看原圖攻略" data-modal-title="${f.name} 原圖攻略" data-modal-src="${f.guide}" />
+              <div class="flower-title-wrap">
+                <h3>
+                  ${f.name}
+                  <span class="badge">最終色：${f.final}</span>
+                  ${f.type === "wild" ? `<span class="badge wild">星海野花・只能撿</span>` : ""}
+                  ${f.type === "limited" ? `<span class="badge wild">沐雪季限定</span>` : ""}
+                </h3>
+              </div>
+              <button class="guide-btn" type="button" data-modal-title="${f.name} 原圖攻略" data-modal-src="${f.guide}">📄 原圖</button>
+            </div>
+            ${f.steps.map(s => `
+              <div class="step-box${s.isFinal ? " final-step" : ""}">
+                <div class="step-label">
+                  <span class="step-tag">${s.tag}</span>
+                  <span>${s.method}</span>
+                </div>
+                ${s.formulas.map(fm => `
+                  <div class="formula-row">
+                    <div class="flower-chip"><img src="${fm.a.img}" alt="${fm.a.name}" loading="lazy" /><span>${fm.a.name}</span></div>
+                    <span class="formula-op">×</span>
+                    <div class="flower-chip"><img src="${fm.b.img}" alt="${fm.b.name}" loading="lazy" /><span>${fm.b.name}</span></div>
+                    <span class="formula-op arrow">→</span>
+                    <div class="flower-chip result">
+                      <img src="${fm.r.img}" alt="${fm.r.name}" loading="lazy" />
+                      <span>${fm.r.name}</span>
+                      ${fm.r.note ? `<small>${fm.r.note}</small>` : ""}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            `).join("")}
+            ${(f.notes || []).map(n => `<p class="note">• ${n}</p>`).join("")}
+          </div>
+        `).join("");
+    }
+    flowerSearch.addEventListener("input", renderFlowers);
+    document.querySelectorAll("[data-flower-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-flower-filter]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        flowerFilter = btn.dataset.flowerFilter;
+        renderFlowers();
+      });
+    });
+    renderFlowers();
+
+    // 2. 星海地圖
+    let currentMap = "hexia";
+    const mapTableBody = document.getElementById("mapTableBody");
+    const mapSearch = document.getElementById("mapSearch");
+    function renderMaps() {
+      const q = mapSearch.value.trim();
+      mapTableBody.innerHTML = MAPS[currentMap]
+        .filter(row => !q || row.join(" ").includes(q))
+        .map(row => `<tr><td>${row[0]}</td><td><strong>${row[1]}</strong></td><td>${row[2]}</td><td>${row[3]}</td><td>${row[4]}</td></tr>`)
+        .join("");
+    }
+    mapSearch.addEventListener("input", renderMaps);
+    document.querySelectorAll("[data-map]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-map]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMap = btn.dataset.map;
+        renderMaps();
+      });
+    });
+    renderMaps();
+
+    // 3. 種菜手冊
+    let cropView = "table";
+    const cropContent = document.getElementById("cropContent");
+    const cropSearch = document.getElementById("cropSearch");
+    function renderCrops() {
+      const q = cropSearch.value.trim();
+      if (cropView === "table") {
+        const rows = CROPS.filter(r => !q || r.join(" ").includes(q));
+        cropContent.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>作物</th><th>種子獲取</th><th>首熟 / 每株總茬數</th><th>煥彩夢幻果王四色</th></tr></thead>
+              <tbody>
+                ${rows.map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>⏰ 換日與種植小提醒</h3>
+            <p class="note">• 早晨 6 點換日；6 點前播種並澆水，1 天作物 6 點即可收成。2 天作物中間記得再澆一次水。</p>
+            <p class="note">• 完成問田 1 級：同種相鄰有機會長「豐碩」，異種交錯有機會長「奇異」。三茬作物前兩茬摘完記得留株！</p>
+            <p class="note">• <strong>育果王（6 格同種）</strong>：問田 6 級後，鏟起帶果的豐碩株、奇異株各一株移到中間，上下四格播同種、每天澆水；果王佔 4 格、成熟後用鏟子挖。問田 12 級後有機會出煥彩。</p>
+          </div>`;
+      } else if (cropView === "layout") {
+        cropContent.innerHTML = `
+          <div class="grid-2">
+            <div class="card">
+              <h3>💧 成片澆水（6 → 24 格）</h3>
+              <p class="note">• 普通澆水最多 6 格；吃出「大力播灑・一階」後最多 12 格，共 4 次。</p>
+              <p class="note">• 建議右接 3 列、下接 2 行。</p>
+            </div>
+            <div class="card">
+              <h3>🌾 種豐碩（9 → 18 格）</h3>
+              <p class="note">• 9 格全部用同一種作物，挨著種、每天澆水，向右或向下擴展同種。</p>
+            </div>
+            <div class="card">
+              <h3>✨ 種奇異（9 → 18 格）</h3>
+              <p class="note">• 兩種不同同熟期作物交錯：甲 5 粒放四角與中心，乙 4 粒放上下左右。擴到 18 格則各用 9 粒。</p>
+              <p class="note">• <strong>好友來訪順序</strong>：先讓好友澆水，再施肥！（自己先施肥的話好友就澆不了這一株。）</p>
+            </div>
+          </div>
+          <div class="section-title">📐 排法圖解（點擊可放大）</div>
+          <div class="guide-gallery">
+            <div class="gallery-card" data-modal-title="奇異作物 3 種 / 4 種推薦排法" data-modal-src="images/crops/layout.jpg">
+              <img src="images/crops/layout.jpg" alt="奇異作物排法圖解" />
+              <div class="cap">3 種 / 4 種奇異作物 9 格排法<small>點擊放大檢視</small></div>
+            </div>
+            <div class="gallery-card" data-modal-title="按手裡的種子擺田（種田手冊 06/07）" data-modal-src="images/crops/guide5.jpg">
+              <img src="images/crops/guide5.jpg" alt="按手裡的種子擺田" />
+              <div class="cap">成片澆水 / 種豐碩 / 種奇異<small>種田手冊 06/07</small></div>
+            </div>
+          </div>`;
+      } else if (cropView === "levels") {
+        const rows = WENTIAN_LEVELS.filter(r => !q || r.join(" ").includes(q));
+        cropContent.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>等級</th><th>種植課題</th><th>可領取獎勵</th><th>解鎖與上限</th></tr></thead>
+              <tbody>
+                ${rows.map(r => `<tr><td><strong>Lv.${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+          <p class="note">• 星嶼的成熟作物栽進自家田裡再摘，也計入收穫數；2 級收滿 20 個先升級，看到 3 級課題再收剩下的（提前多收不補算）。</p>`;
+      } else if (cropView === "fertilizer") {
+        cropContent.innerHTML = `
+          <div class="grid-2">
+            <div class="card">
+              <h3>🟡 碩果累累肥 <span class="badge">問田 2 級</span></h3>
+              <p class="note"><strong>投料舉例：</strong>雜草、灌木（梔子花叢）、整棵樹（蘋果樹）</p>
+              <p class="note"><strong>效果：</strong>提高多結果的機率（對豐碩株、果王無效）</p>
+            </div>
+            <div class="card">
+              <h3>🟢 精品提質肥 <span class="badge">問田 3 級</span></h3>
+              <p class="note"><strong>投料舉例：</strong>摘下的鮮花、作物、水果、蘑菇、木材、礦石、樹膠</p>
+              <p class="note"><strong>效果：</strong>更容易收穫高品質作物</p>
+            </div>
+            <div class="card">
+              <h3>⚡ 速生促根肥 <span class="badge">問田 5 級</span></h3>
+              <p class="note"><strong>投料舉例：</strong>魚類、昆蟲、趕海生物、沙灘拾物</p>
+              <p class="note"><strong>效果：</strong>縮短多日作物生長期（對 1 天熟的作物無效）</p>
+            </div>
+            <div class="card">
+              <h3>🧪 通用投料 & 稻草人</h3>
+              <p class="note">• 三種肥料都能搭配：枯萎苗、神秘的菜/烘焙/果汁/茶（普通果汁、花果茶不可投）。</p>
+              <p class="note">• <strong>麥田少年稻草人</strong>（小麥×5、碎木×10）：黃線內最多管 30 格，可查缺水/成熟/施肥、提示除蟲；雲果羈絆 5 級後可邀她每天代澆一片田！</p>
+            </div>
+          </div>`;
+      } else {
+        const items = [
+          ["images/crops/guide1.jpg", "01/07・17 種田間作物圖鑑", "種子獲取、生長天數、煥彩果王"],
+          ["images/crops/guide2.jpg", "02/07・三種肥料投料對照", "碩果累累肥 / 精品提質肥 / 速生促根肥"],
+          ["images/crops/guide3.jpg", "04/07・17 種作物種子", "格連商店特產與星嶼來源"],
+          ["images/crops/guide4.jpg", "05/07・問田等級表", "1–12 級課題、獎勵與配肥上限"],
+          ["images/crops/guide5.jpg", "06/07・按手裡的種子擺田", "成片澆水 / 豐碩 / 奇異"],
+          ["images/crops/guide6.jpg", "07/07・稻草人與田間施肥", "稻草人功能與施肥順序提醒"],
+          ["images/crops/layout.jpg", "奇異作物 9 格推薦排法", "3 種 / 4 種作物排法圖解"]
+        ];
+        cropContent.innerHTML = `<div class="guide-gallery">
+          ${items.map(([src, t, sub]) => `
+            <div class="gallery-card" data-modal-title="${t}" data-modal-src="${src}">
+              <img src="${src}" alt="${t}" loading="lazy" />
+              <div class="cap">${t}<small>${sub}</small></div>
+            </div>
+          `).join("")}
+        </div>`;
+      }
+    }
+    cropSearch.addEventListener("input", renderCrops);
+    document.querySelectorAll("[data-crop-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-crop-view]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        cropView = btn.dataset.cropView;
+        renderCrops();
+      });
+    });
+    renderCrops();
+
+    // 4. 料理食譜
+    let cookTier = "all", cookTool = "all";
+    const cookingContent = document.getElementById("cookingContent");
+    const cookSearch = document.getElementById("cookSearch");
+    const TIER_LABEL = { simple: "簡單・2 食材", signature: "招牌・3 食材", banquet: "宴客・4 食材" };
+    function renderCooking() {
+      const q = cookSearch.value.trim();
+      if (cookTier === "miracle") {
+        cookingContent.innerHTML = `
+          <div class="miracle-wrap">
+            <img src="images/cooking/miracle1.webp" alt="奇跡盛宴圖鑑 1" data-modal-title="奇跡盛宴圖鑑（大鍋燉/大烤串/豐年飯/極火炒）" data-modal-src="images/cooking/miracle1.webp" />
+            <img src="images/cooking/miracle2.webp" alt="奇跡盛宴圖鑑 2" data-modal-title="奇跡盛宴圖鑑（甜點塔/瓦罐湯/炸串碗/暢飲桶）" data-modal-src="images/cooking/miracle2.webp" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>奇跡盛宴菜</th><th>品類</th><th>推薦觸發菜品</th><th>廚具與食材</th></tr></thead>
+              <tbody>
+                <tr><td><strong>奇跡盛宴大鍋燉</strong></td><td>燉菜</td><td>蒸海鮮</td><td>煮鍋｜海鮮×2</td></tr>
+                <tr><td><strong>奇跡盛宴大烤串</strong></td><td>燒烤</td><td>果酥烤魚</td><td>烤箱｜海魚 + 水果</td></tr>
+                <tr><td><strong>奇跡盛宴豐年飯</strong></td><td>主食</td><td>鄉野粥</td><td>煮鍋｜蔬菜 + 穀物</td></tr>
+                <tr><td><strong>奇跡盛宴極火炒</strong></td><td>炒菜</td><td>炒蟹貝</td><td>煮鍋｜蟹類 + 貝類</td></tr>
+                <tr><td><strong>奇跡盛宴甜點塔</strong></td><td>甜點</td><td>麥烘蛋糕</td><td>烤箱｜穀類 + 蛋</td></tr>
+                <tr><td><strong>奇跡盛宴瓦罐湯</strong></td><td>湯羹</td><td>時魚湯</td><td>煮鍋｜魚類×2</td></tr>
+                <tr><td><strong>奇跡盛宴炸串碗</strong></td><td>炸物</td><td>裹裹蝦炸魚</td><td>烤箱｜魚類 + 穀類 + 紫品蝦類</td></tr>
+                <tr><td><strong>奇跡盛宴暢飲桶</strong></td><td>飲品</td><td>和煦花果茶</td><td>煮鍋｜水果或鮮花 + 鮮花</td></tr>
+              </tbody>
+            </table>
+          </div>`;
+        return;
+      }
+      if (cookTier === "hidden") {
+        const rows = HIDDEN_RECIPES.filter(r =>
+          (cookTool === "all" || r.tool === cookTool) &&
+          (!q || `${r.group} ${r.name} ${r.tool} ${r.ing} ${r.note}`.includes(q))
+        );
+        cookingContent.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>系統分類</th><th>菜名</th><th>廚具</th><th>食材</th><th>取得 / 備註</th></tr></thead>
+              <tbody>
+                ${rows.map(r => `<tr><td><span class="badge">${r.group}</span></td><td><strong>${r.name}</strong></td><td>${r.tool}</td><td>${r.ing}</td><td>${r.note}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`;
+        return;
+      }
+      const rows = RECIPES.filter(r =>
+        (cookTier === "all" || r.tier === cookTier) &&
+        (cookTool === "all" || r.tool === cookTool) &&
+        (!q || `${r.name} ${r.ing} ${r.tool}`.includes(q))
+      );
+      cookingContent.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>分類</th><th>廚具</th><th>菜名</th><th>食材配方</th></tr></thead>
+            <tbody>
+              ${rows.map(r => `<tr><td><span class="badge">${TIER_LABEL[r.tier]}</span></td><td>${r.tool}</td><td><strong>${r.name}</strong></td><td>${r.ing}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+        <p class="note">共顯示 ${rows.length} 道菜譜。可點上方「隱藏與秘制」或「奇跡盛宴圖鑑」查看特別料理！</p>`;
+    }
+    cookSearch.addEventListener("input", renderCooking);
+    document.querySelectorAll("[data-cook-tier]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-cook-tier]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        cookTier = btn.dataset.cookTier;
+        renderCooking();
+      });
+    });
+    document.querySelectorAll("[data-cook-tool]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-cook-tool]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        cookTool = btn.dataset.cookTool;
+        renderCooking();
+      });
+    });
+    renderCooking();
+
+    // 5. 友鄰好感
+    let friendRegion = "all";
+    const friendGrid = document.getElementById("friendGrid");
+    const friendSearch = document.getElementById("friendSearch");
+    function renderFriends() {
+      const q = friendSearch.value.trim();
+      friendGrid.innerHTML = FRIENDS
+        .filter(f => (friendRegion === "all" || f.region === friendRegion) &&
+          (!q || `${f.name} ${f.role} ${f.place} ${f.birthday} ${f.skill} ${f.likes.join(" ")} ${f.prefs.join(" ")} ${f.dislikes.join(" ")} ${f.upgrade}`.includes(q)))
+        .map(f => `
+          <div class="card">
+            <div class="friend-top">
+              <img class="friend-portrait" src="${f.portrait}" alt="${f.name}" title="點擊查看完整友鄰指南" data-modal-title="${f.name} 友鄰圖鑑原圖" data-modal-src="${f.guide}" />
+              <div class="friend-meta">
+                <h3>${f.name} <span class="badge">${f.role}</span></h3>
+                <div class="sub">🎂 ${f.birthday} ｜ ⚒️ ${f.skill}</div>
+                <div class="sub">📍 ${f.place}</div>
+              </div>
+              <button class="guide-btn" type="button" data-modal-title="${f.name} 友鄰圖鑑原圖" data-modal-src="${f.guide}">📄 原圖</button>
+            </div>
+            <div class="friend-section-label">🎁 喜好禮物</div>
+            <div class="tag-row">${f.likes.map(l => `<span class="chip">${l}</span>`).join("")}</div>
+            <div class="friend-section-label">✨ 偏好標籤</div>
+            <div class="tag-row">${f.prefs.map(p => `<span class="chip pref">${p}</span>`).join("")}</div>
+            <div class="friend-section-label">⚠️ 反感標籤</div>
+            <div class="tag-row">${f.dislikes.map(d => `<span class="chip bad">${d}</span>`).join("")}</div>
+            <p class="note" style="margin-top:0.2rem;"><strong>🏠 房屋升級材料：</strong>${f.upgrade}</p>
+          </div>
+        `).join("");
+    }
+    friendSearch.addEventListener("input", renderFriends);
+    document.querySelectorAll("[data-friend-region]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-friend-region]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        friendRegion = btn.dataset.friendRegion;
+        renderFriends();
+      });
+    });
+    renderFriends();
+  </script>
+</body>
+
+</html>
